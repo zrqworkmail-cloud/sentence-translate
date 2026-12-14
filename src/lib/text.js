@@ -121,13 +121,18 @@
 		const ends = [];
 		for (let i = 0; i < text.length; i++) {
 			const ch = text[i];
-			if (ch === "。" || ch === "！" || ch === "？" || ch === "；") {
-				ends.push(i + 1);
+			if (!/[。！？；.!?…]/.test(ch)) continue;
+			// Keep repeated marks and closing punctuation with the highlighted text.
+			// East Asian scripts do not require a space between consecutive sentences.
+			let last = i;
+			while (last + 1 < text.length && /[。！？；.!?…]/.test(text[last + 1])) last++;
+			const cjk = /[。！？；]/.test(text.slice(i, last + 1));
+			while (last + 1 < text.length && /["'”’」』）】》〉〕)\]}]/.test(text[last + 1])) last++;
+			if (cjk) {
+				ends.push(last + 1);
+				i = last;
 				continue;
 			}
-			if (ch !== "." && ch !== "!" && ch !== "?" && ch !== "…") continue;
-			let last = i;
-			while (last + 1 < text.length && ".!?…".includes(text[last + 1])) last++;
 			const after = text[last + 1];
 			if (after && !/\s/.test(after)) {
 				i = last;
@@ -136,7 +141,7 @@
 			const before = text.slice(0, i);
 			const word = (before.match(/([A-Za-z][A-Za-z.]*)$/) || [null, ""])[1]
 				.toLowerCase().replace(/\.+$/, "");
-			if (ABBREVIATIONS.has(word)) {
+			if (ch === "." && ABBREVIATIONS.has(word)) {
 				i = last;
 				continue;
 			}

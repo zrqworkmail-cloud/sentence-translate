@@ -38,6 +38,29 @@ function line(str, x, y, w, h) {
 	assert.strictEqual(units[1].text, "Next sentence follows.");
 }
 
+// --- the selected sentence owns its closing quote and every end mark ---------
+
+{
+	const sentences = (str) => pageUnits([line(str, 20, 40, str.length * 10, 12)], 800);
+	for (const [str, expected] of [
+		["他说：“出发吧！”下一站到了。", ["他说：“出发吧！”", "下一站到了。"]],
+		["真的是这样吗？！当然。", ["真的是这样吗？！", "当然。"]],
+		["她说：「好。」然后离开。", ["她说：「好。」", "然后离开。"]],
+		["She replied, “Done.” Next step.", ["She replied, “Done.”", "Next step."]],
+		['He said "Go!" We ran.', ['He said "Go!"', "We ran."]],
+		["“Really?” he asked. Yes.", ["“Really?” he asked.", "Yes."]],
+		["The estimate (3.14). Next result.", ["The estimate (3.14).", "Next result."]],
+		["See Fig. 2. Another result.", ["See Fig. 2.", "Another result."]],
+	]) {
+		assert.deepStrictEqual(sentences(str).map((unit) => unit.text), expected, str);
+	}
+	const first = "他说：“出发吧！”";
+	const units = sentences(first + "下一站到了。");
+	const quoteX = 20 + first.length * 10 - 5;
+	assert.strictEqual(hitTest(units, quoteX, 46, 0), units[0], "closing quote selects its sentence");
+	assert.strictEqual(hitTest(units, quoteX + 10, 46, 0), units[1], "following character selects the next");
+}
+
 // --- hyphenated line break --------------------------------------------------
 
 {

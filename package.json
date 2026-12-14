@@ -4,7 +4,7 @@
   "private": true,
   "description": "Click a sentence in a Zotero PDF to highlight it and show its translation underneath.",
   "scripts": {
-    "test": "node test/text.test.js",
+    "test": "node test/text.test.js && node test/translation.test.js",
     "build": "powershell -NoProfile -ExecutionPolicy Bypass -File build.ps1"
   },
   "license": "MIT"
